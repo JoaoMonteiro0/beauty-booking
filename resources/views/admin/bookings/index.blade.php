@@ -7,6 +7,63 @@
         </p>
     </div>
 
+
+    <form method="GET" action="{{ route('admin.bookings.index') }}" class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+                    <label for="search" class="form-label">
+                        Pesquisar cliente
+                    </label>
+
+                    <input type="text" name="search" id="search" class="form-control"
+                        placeholder="Nome, email ou telemóvel" value="{{ $filters['search'] ?? '' }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="status" class="form-label">
+                        Estado da marcação
+                    </label>
+
+                    <select name="status" id="status" class="form-select">
+                        <option value="">Todos os estados</option>
+
+                        <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>
+                            Pendentes
+                        </option>
+
+                        <option value="confirmed" @selected(($filters['status'] ?? '') === 'confirmed')>
+                            Confirmadas
+                        </option>
+
+                        <option value="cancelled" @selected(($filters['status'] ?? '') === 'cancelled')>
+                            Canceladas
+                        </option>
+
+                        <option value="completed" @selected(($filters['status'] ?? '') === 'completed')>
+                            Concluídas
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark flex-grow-1">
+                        Filtrar
+                    </button>
+
+                    <a href="{{ route('admin.bookings.index') }}" class="btn btn-outline-secondary">
+                        Limpar
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
 
@@ -136,6 +193,10 @@
                 @endforelse
 
             </div>
+            <div class="mt-4">
+                {{ $bookings->links() }}
+            </div>
         </div>
+
 
     </x-layouts.admin>

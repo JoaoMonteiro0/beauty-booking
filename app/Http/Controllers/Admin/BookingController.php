@@ -7,6 +7,8 @@ use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
 {
@@ -14,12 +16,40 @@ class BookingController extends Controller
     {
         abort_unless($request->user()?->role === 'admin', 403);
 
+        $filters = $request->validate([
+            'status' => [
+                'nullable',
+                Rule::in(['pending', 'confirmed', 'cancelled', 'completed']),
+            ],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $bookings = Booking::with('service')
+
+            // Filtrar pelo estado
+            ->when($filters['status'] ?? null, function (Builder $query, string $status) {
+                $query->where('status', $status);
+            })
+
+            // Pesquisar clientes
+            ->when($filters['search'] ?? null, function (Builder $query, string $search) {
+
+                $search = trim($search);
+
+                $query->where(function (Builder $query) use ($search) {
+                    $query->where('client_name', 'like', "%{$search}%")
+                        ->orWhere('client_email', 'like', "%{$search}%")
+                        ->orWhere('client_phone', 'like', "%{$search}%");
+                });
+            })
+
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.bookings.index', [
             'bookings' => $bookings,
+            'filters' => $filters,
         ]);
     }
 

@@ -32,4 +32,10 @@ Route::prefix('admin')
 
         Route::get('/bookings', [AdminBookingController::class, 'index'])
             ->name('bookings.index');
+
+        Route::patch('/bookings/{booking}/confirm', [AdminBookingController::class, 'confirm'])
+            ->name('bookings.confirm');
+
+        Route::patch('/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])
+            ->name('bookings.cancel');
     });

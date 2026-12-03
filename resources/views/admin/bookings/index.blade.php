@@ -10,6 +10,12 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
 
+            @if (session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             @forelse ($bookings as $booking)
                 <div class="border-bottom py-3">
 
@@ -72,6 +78,38 @@
                                     </span>
                                 @break
                             @endswitch
+
+                            @if (in_array($booking->status, ['pending', 'confirmed']))
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+
+                                    @if ($booking->status === 'pending')
+                                        <form method="POST" action="{{ route('admin.bookings.confirm', $booking) }}">
+
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Confirmar
+                                            </button>
+
+                                        </form>
+                                    @endif
+
+                                    <form method="POST" action="{{ route('admin.bookings.cancel', $booking) }}"
+                                        onsubmit="return confirm('Tens a certeza que pretendes cancelar esta marcação?')">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            Cancelar
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            @endif
+
 
                         </div>
 
